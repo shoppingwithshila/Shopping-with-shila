@@ -1,0 +1,6 @@
+{
+  "name": "Shopping With Shila",
+  "description": "Daraz Bangladesh affiliate e-commerce storefront, secure Google-authenticated admin dashboard with Blogger API v3 sync, and downloadable Blogger XML theme.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

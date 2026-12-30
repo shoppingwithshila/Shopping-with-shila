@@ -1,0 +1,324 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Startup connectivity check document (non-PII)
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // =========================================================
+    // Global Hardened Primitives
+    // =========================================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string
+        && slug.size() >= 2
+        && slug.size() <= 160
+        && slug.matches('^[a-z0-9-]+$');
+    }
+
+    function isValidHttpsOrLocalUrl(url, maxLen) {
+      return url is string
+        && url.size() <= maxLen
+        && (url == '' || url.matches('^https://.*') || url.matches('^/assets/.*'));
+    }
+
+    function isValidNavTarget(url, maxLen) {
+      return url is string
+        && url.size() <= maxLen
+        && (url == '' || url.matches('^https://.*') || url.matches('^#.*') || url.matches('^/.*'));
+    }
+
+    function isVerifiedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'shoppingwithshila@gmail.com';
+    }
+
+    // =========================================================
+    // Validation Blueprints
+    // =========================================================
+    function isValidProduct(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && isValidSlug(data.slug)
+        && data.description is string && data.description.size() <= 5000
+        && data.specifications is list && data.specifications.size() <= 30
+        && (data.specifications.size() == 0 || (data.specifications[0] is string && data.specifications[0].size() <= 300))
+        && data.images is list && data.images.size() <= 10
+        && (data.images.size() == 0 || (data.images[0] is string && data.images[0].size() <= 1000))
+        && data.imageAlt is string && data.imageAlt.size() <= 200
+        && data.colors is list && data.colors.size() <= 15
+        && (data.colors.size() == 0 || (data.colors[0] is string && data.colors[0].size() <= 60))
+        && (data.originalPrice is int || data.originalPrice is float)
+        && data.originalPrice >= 0 && data.originalPrice <= 10000000
+        && (data.discountedPrice is int || data.discountedPrice is float)
+        && data.discountedPrice >= 0 && data.discountedPrice <= 10000000
+        && (data.discountPercent is int || data.discountPercent is float)
+        && data.discountPercent >= 0 && data.discountPercent <= 100
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 80
+        && data.collection in ['Standard', 'Flash Deals', 'Trending Products', 'Best Selling', 'New Arrivals']
+        && data.labels is list && data.labels.size() <= 15
+        && (data.labels.size() == 0 || (data.labels[0] is string && data.labels[0].size() <= 60))
+        && data.brand is string && data.brand.size() <= 100
+        && data.affiliateUrl is string && data.affiliateUrl.size() >= 8 && data.affiliateUrl.size() <= 2000
+        && data.affiliateUrl.matches('^https://.*')
+        && data.availability in ['In Stock', 'Limited Stock', 'Out of Stock', 'Check on Daraz']
+        && data.seoTitle is string && data.seoTitle.size() <= 120
+        && data.seoDescription is string && data.seoDescription.size() <= 300
+        && data.bloggerPostId is string && data.bloggerPostId.size() <= 100
+        && isValidHttpsOrLocalUrl(data.bloggerPostUrl, 500)
+        && data.published is bool
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 80
+        && data.slug.matches('^[a-z0-9-]+$')
+        && data.description is string && data.description.size() <= 300
+        && data.iconKey is string && data.iconKey.size() <= 40
+        && (data.sortOrder is int || data.sortOrder is float)
+        && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.featured is bool
+        && data.active is bool
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBanner(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.subtitle is string && data.subtitle.size() <= 240
+        && data.ctaLabel is string && data.ctaLabel.size() <= 40
+        && isValidNavTarget(data.targetUrl, 1000)
+        && isValidHttpsOrLocalUrl(data.imageUrl, 1000)
+        && data.placement in ['hero', 'promo_strip', 'section_banner']
+        && (data.sortOrder is int || data.sortOrder is float)
+        && data.sortOrder >= 0 && data.sortOrder <= 100
+        && data.active is bool
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSettings(data) {
+      return data.siteName is string && data.siteName.size() >= 2 && data.siteName.size() <= 80
+        && data.tagline is string && data.tagline.size() <= 120
+        && isValidHttpsOrLocalUrl(data.logoUrl, 1000)
+        && isValidHttpsOrLocalUrl(data.siteUrl, 500)
+        && data.seoTitle is string && data.seoTitle.size() <= 120
+        && data.seoDescription is string && data.seoDescription.size() <= 300
+        && data.affiliateDisclosure is string && data.affiliateDisclosure.size() <= 1000
+        && data.bloggerBlogId is string && data.bloggerBlogId.size() <= 100
+        && isValidHttpsOrLocalUrl(data.bloggerBlogUrl, 500)
+        && data.contactEmail is string && data.contactEmail.size() <= 120
+        && data.featuredBrands is list && data.featuredBrands.size() <= 24
+        && (data.featuredBrands.size() == 0 || (data.featuredBrands[0] is string && data.featuredBrands[0].size() <= 80))
+        && data.robotsMeta is string && data.robotsMeta.size() <= 80
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubscriber(data) {
+      return data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.source is string && data.source.size() <= 60
+        && data.createdAt is timestamp;
+    }
+
+    // =========================================================
+    // Collection Rules
+    // =========================================================
+
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().published == true || isVerifiedAdmin());
+      allow list: if existing().published == true || isVerifiedAdmin();
+
+      allow create: if isVerifiedAdmin()
+        && isValidId(productId)
+        && incoming().keys().hasAll([
+          'title', 'slug', 'description', 'specifications', 'images', 'imageAlt',
+          'colors', 'originalPrice', 'discountedPrice', 'discountPercent',
+          'category', 'collection', 'labels', 'brand', 'affiliateUrl',
+          'availability', 'seoTitle', 'seoDescription', 'bloggerPostId',
+          'bloggerPostUrl', 'published', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'title', 'slug', 'description', 'specifications', 'images', 'imageAlt',
+          'colors', 'originalPrice', 'discountedPrice', 'discountPercent',
+          'category', 'collection', 'labels', 'brand', 'affiliateUrl',
+          'availability', 'seoTitle', 'seoDescription', 'bloggerPostId',
+          'bloggerPostUrl', 'published', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && isValidProduct(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'description', 'specifications', 'images', 'imageAlt',
+          'colors', 'originalPrice', 'discountedPrice', 'discountPercent',
+          'category', 'collection', 'labels', 'brand', 'affiliateUrl',
+          'availability', 'seoTitle', 'seoDescription', 'bloggerPostId',
+          'bloggerPostUrl', 'published', 'updatedAt'
+        ])
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedAdmin() && isValidId(productId);
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId) && (existing().active == true || isVerifiedAdmin());
+      allow list: if existing().active == true || isVerifiedAdmin();
+
+      allow create: if isVerifiedAdmin()
+        && isValidId(categoryId)
+        && incoming().keys().hasAll([
+          'name', 'slug', 'description', 'iconKey', 'sortOrder',
+          'featured', 'active', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'name', 'slug', 'description', 'iconKey', 'sortOrder',
+          'featured', 'active', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && isValidCategory(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedAdmin()
+        && isValidId(categoryId)
+        && isValidCategory(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'slug', 'description', 'iconKey', 'sortOrder',
+          'featured', 'active', 'updatedAt'
+        ])
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedAdmin() && isValidId(categoryId);
+    }
+
+    match /banners/{bannerId} {
+      allow get: if isValidId(bannerId) && (existing().active == true || isVerifiedAdmin());
+      allow list: if existing().active == true || isVerifiedAdmin();
+
+      allow create: if isVerifiedAdmin()
+        && isValidId(bannerId)
+        && incoming().keys().hasAll([
+          'title', 'subtitle', 'ctaLabel', 'targetUrl', 'imageUrl',
+          'placement', 'sortOrder', 'active', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'title', 'subtitle', 'ctaLabel', 'targetUrl', 'imageUrl',
+          'placement', 'sortOrder', 'active', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && isValidBanner(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedAdmin()
+        && isValidId(bannerId)
+        && isValidBanner(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'ctaLabel', 'targetUrl', 'imageUrl',
+          'placement', 'sortOrder', 'active', 'updatedAt'
+        ])
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedAdmin() && isValidId(bannerId);
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'site';
+      allow list: if false;
+
+      allow create: if isVerifiedAdmin()
+        && isValidId(settingId)
+        && settingId == 'site'
+        && incoming().keys().hasAll([
+          'siteName', 'tagline', 'logoUrl', 'siteUrl', 'seoTitle',
+          'seoDescription', 'affiliateDisclosure', 'bloggerBlogId',
+          'bloggerBlogUrl', 'contactEmail', 'featuredBrands',
+          'robotsMeta', 'ownerId', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'siteName', 'tagline', 'logoUrl', 'siteUrl', 'seoTitle',
+          'seoDescription', 'affiliateDisclosure', 'bloggerBlogId',
+          'bloggerBlogUrl', 'contactEmail', 'featuredBrands',
+          'robotsMeta', 'ownerId', 'updatedAt'
+        ])
+        && isValidSettings(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedAdmin()
+        && isValidId(settingId)
+        && settingId == 'site'
+        && isValidSettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'siteName', 'tagline', 'logoUrl', 'siteUrl', 'seoTitle',
+          'seoDescription', 'affiliateDisclosure', 'bloggerBlogId',
+          'bloggerBlogUrl', 'contactEmail', 'featuredBrands',
+          'robotsMeta', 'updatedAt'
+        ])
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // PII-Isolated Newsletter Subscribers
+    match /subscribers/{subscriberId} {
+      allow get: if isVerifiedAdmin() && isValidId(subscriberId);
+      allow list: if isVerifiedAdmin();
+
+      allow create: if isValidId(subscriberId)
+        && incoming().keys().hasAll(['email', 'source', 'createdAt'])
+        && incoming().keys().hasOnly(['email', 'source', 'createdAt'])
+        && isValidSubscriber(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isVerifiedAdmin() && isValidId(subscriberId);
+    }
+  }
+}

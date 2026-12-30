@@ -1,0 +1,407 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Daraz Bangladesh affiliate product managed by Shopping With Shila and optionally synced with a Blogger post.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Product display title"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "URL-friendly slug"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 5000,
+          "description": "Full product description"
+        },
+        "specifications": {
+          "type": "array",
+          "description": "Up to 30 key-value specification lines"
+        },
+        "images": {
+          "type": "array",
+          "description": "Up to 10 product image URLs"
+        },
+        "imageAlt": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Primary product image ALT text"
+        },
+        "colors": {
+          "type": "array",
+          "description": "Up to 15 available color options"
+        },
+        "originalPrice": {
+          "type": "number",
+          "description": "Original price in BDT (0 if not specified)"
+        },
+        "discountedPrice": {
+          "type": "number",
+          "description": "Current discounted price in BDT (0 if check on Daraz)"
+        },
+        "discountPercent": {
+          "type": "number",
+          "description": "Calculated discount percentage (0-100)"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Primary marketplace category"
+        },
+        "collection": {
+          "type": "string",
+          "maxLength": 60,
+          "enum": ["Standard", "Flash Deals", "Trending Products", "Best Selling", "New Arrivals"],
+          "description": "Homepage merchandising placement"
+        },
+        "labels": {
+          "type": "array",
+          "description": "Blogger labels / tags (max 15)"
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Product brand name"
+        },
+        "affiliateUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 2000,
+          "pattern": "^https://",
+          "description": "Authentic Daraz Bangladesh affiliate URL"
+        },
+        "availability": {
+          "type": "string",
+          "enum": ["In Stock", "Limited Stock", "Out of Stock", "Check on Daraz"],
+          "description": "Current product availability status"
+        },
+        "seoTitle": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Custom SEO title"
+        },
+        "seoDescription": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Custom SEO meta description"
+        },
+        "bloggerPostId": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Linked Blogger API v3 post ID"
+        },
+        "bloggerPostUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Published Blogger post URL"
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether visible on the public storefront"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who created the record"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp"
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "description",
+        "specifications",
+        "images",
+        "imageAlt",
+        "colors",
+        "originalPrice",
+        "discountedPrice",
+        "discountPercent",
+        "category",
+        "collection",
+        "labels",
+        "brand",
+        "affiliateUrl",
+        "availability",
+        "seoTitle",
+        "seoDescription",
+        "bloggerPostId",
+        "bloggerPostUrl",
+        "published",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Storefront navigation and merchandising category.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "iconKey": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "slug",
+        "description",
+        "iconKey",
+        "sortOrder",
+        "featured",
+        "active",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Promotional hero or mid-page campaign banner.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "ctaLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "targetUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "placement": {
+          "type": "string",
+          "enum": ["hero", "promo_strip", "section_banner"]
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "ctaLabel",
+        "targetUrl",
+        "imageUrl",
+        "placement",
+        "sortOrder",
+        "active",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global SEO, Blogger sync, affiliate disclosure, and brand settings for Shopping With Shila.",
+      "type": "object",
+      "properties": {
+        "siteName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "siteUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "seoTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "seoDescription": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "affiliateDisclosure": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "bloggerBlogId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "bloggerBlogUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "contactEmail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "featuredBrands": {
+          "type": "array",
+          "description": "Up to 24 featured brand names"
+        },
+        "robotsMeta": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "siteName",
+        "tagline",
+        "logoUrl",
+        "siteUrl",
+        "seoTitle",
+        "seoDescription",
+        "affiliateDisclosure",
+        "bloggerBlogId",
+        "bloggerBlogUrl",
+        "contactEmail",
+        "featuredBrands",
+        "robotsMeta",
+        "ownerId",
+        "updatedAt"
+      ]
+    },
+    "Subscriber": {
+      "title": "Subscriber",
+      "description": "Newsletter subscriber email (PII-isolated; admin-only reads).",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "source", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Affiliate product records synced with Blogger Posts."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Marketplace category records."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Hero and promotional campaign banners."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Storefront configuration document (id: site)."
+    },
+    "/subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/Subscriber" },
+      "description": "PII-isolated newsletter subscriber list."
+    }
+  }
+}
